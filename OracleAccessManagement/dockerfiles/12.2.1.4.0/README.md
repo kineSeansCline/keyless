@@ -1,5 +1,5 @@
-Building an Oracle Access Management Image using Dockerfile Samples
-==========================================================================
+Building an Oracle Access Management Image using Dockerfiles and Scripts
+========================================================================
 Sample Docker configurations to facilitate installation, configuration, and environment setup for Docker users. This Image includes binaries for Oracle Access Management (OAM) Release 12.2.1.4.0 and it has capability to create FMW Infrastructure domain and OAM specific Managed Servers.
 
 ***Image***: oracle/oam:<version; example:12.2.1.4.0>
@@ -9,36 +9,13 @@ The following prerequisites are necessary before building OAM images:
 
 * A working installation of Docker 18.03 or later
 
-## Prerequisites for OAM on Kubernetes
+## How to Build the Oracle Java image
 
-Refer to the [Prerequisites](https://oracle.github.io/fmw-kubernetes/oam/prerequisites) in the Oracle Access Management Kubernetes documentation.
+Please refer to [README.md](../../../OracleJava/README.md) under `docker-images/OracleJava` for details on how to build Oracle Java image.
 
+## How to Build the Oracle Fusion Middleware Infrastructure image
 
-## OAM 12.2.1.x Docker image Creation and Running
-
-To build a OAM image either you can start from building Oracle JDK and Oracle Fusion Middleware Infrastructure image or use the already available Oracle Fusion Middleware Infrastructure image. The Fusion Middleware Infrastructure image is available in the Oracle Container Registry, and can be pulled from there. If you plan to use the Oracle Fusion Middleware Infrastructure image from the Oracle Container Registry, you can skip the next two steps and continue with "Building a Container Image for Oracle Access Management".
-
-NOTE: If you download the Oracle Fusion Middleware Infrastructure image from the Oracle Container Registry then you need to retag the image with appropriate version. e.g. for the 12.2.1.4.0 version, retag from container-registry.oracle.com/middleware/fmw-infrastructure:12.2.1.4 to oracle/fmw-infrastructure:12.2.1.4.
-
-    $ docker tag container-registry.oracle.com/middleware/fmw-infrastructure:12.2.1.4 oracle/fmw-infrastructure:12.2.1.4
-
-If you downlaod serverjre image from Oracle Container Registry then you need to retag the image with appropriate version.
-
-    $ docker pull container-registry.oracle.com/java/serverjre:8
-
-    $ docker tag container-registry.oracle.com/java/serverjre:8 oracle/serverjre:8
-
-
-## How to build the Oracle Java image
-
-Please refer [README.md](https://github.com/oracle/docker-images/blob/master/OracleJava/README.md) under docker/OracleJava for details on how to build Oracle Database image.
-
-https://github.com/oracle/docker-images/tree/master/OracleJava/README.md
-
-
-## Building Oracle Fusion Middleware Infrastructure Docker Install Image
-
-Please refer [README.md](https://github.com/oracle/docker-images/blob/master/OracleFMWInfrastructure/README.md) under docker/OracleFMWInfrastructure for details on how to build Oracle Fusion Middleware Infrastructure image.
+Please refer to [README.md](../../../OracleFMWInfrastructure/README.md) under `docker-images/OracleFMWInfrastructure` for details on how to build Oracle Fusion Middleware Infrastructure image.
 
 ## Building a Container Image for Oracle Access Management
 
@@ -93,8 +70,6 @@ Please refer [README.md](https://github.com/oracle/docker-images/blob/master/Ora
    
    To create OAM containers refer to the **OAM  Container Configuration** below.
 
-
-
 ## OAM  Container Configuration
  
  To configure the OAM Docker Containers follow the tutorial [Creating Oracle Access Management Docker Containers](https://docs.oracle.com/en/middleware/idm/access-manager/12.2.1.4/tutorial-oam-docker/)
@@ -103,5 +78,13 @@ Please refer [README.md](https://github.com/oracle/docker-images/blob/master/Ora
 
 To configure the OAM Containers with Kubernetes see the [Oracle Access Management on Kubernetes](https://oracle.github.io/fmw-kubernetes/oam/) documentation.
 
+# Licensing & Copyright
+
+## License
+To download and run Oracle Fusion Middleware products, regardless whether inside or outside a container, you must download the binaries from the Oracle website and accept the license indicated at that page.
+
+All scripts and files hosted in this project and GitHub [docker-images/OracleAccessManagement](./) repository required to build the images are, unless otherwise noted, released under [UPL 1.0](https://oss.oracle.com/licenses/upl/) license.
+
 ## Copyright
 Copyright (c) 2020 Oracle and/or its affiliates.
+Licensed under the Universal Permissive License v 1.0 as shown at https://oss.oracle.com/licenses/upl
