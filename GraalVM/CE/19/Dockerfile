@@ -8,12 +8,12 @@ FROM oraclelinux:7-slim
 # Note: If you are behind a web proxy, set the build variables for the build:
 #       E.g.:  docker build --build-arg "https_proxy=..." --build-arg "http_proxy=..." --build-arg "no_proxy=..." ...
 
-ARG GRAAL_VERSION=19.3.0
+ARG GRAALVM_VERSION=19.3.0.2
 ARG JAVA_VERSION=java8
-ENV LANG=en_US.UTF-8
+ARG GRAALVM_PKG=https://github.com/graalvm/graalvm-ce-builds/releases/download/vm-$GRAALVM_VERSION/graalvm-ce-$JAVA_VERSION-linux-amd64-$GRAALVM_VERSION.tar.gz 
 
-ENV GRAALVM_PKG=https://github.com/graalvm/graalvm-ce-builds/releases/download/vm-$GRAAL_VERSION/graalvm-ce-$JAVA_VERSION-linux-amd64-$GRAAL_VERSION.tar.gz \
-    JAVA_HOME=/opt/graalvm-ce-$JAVA_VERSION-$GRAAL_VERSION/
+ENV LANG=en_US.UTF-8 \
+    JAVA_HOME=/opt/graalvm-ce-$JAVA_VERSION-$GRAALVM_VERSION/
 
 RUN yum update -y oraclelinux-release-el7 \
     && yum install -y oraclelinux-developer-release-el7 oracle-softwarecollection-release-el7 \
@@ -27,7 +27,6 @@ RUN yum update -y oraclelinux-release-el7 \
 RUN fc-cache -f -v
 
 ADD gu-wrapper.sh /usr/local/bin/gu
-
 RUN set -eux \
     && curl --fail --silent --location --retry 3 ${GRAALVM_PKG} \
     | gunzip | tar x -C /opt/ \
