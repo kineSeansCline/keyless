@@ -88,6 +88,13 @@ arguments = '-Dweblogic.Name=' + msname + ' -Dweblogic.management.server=http://
 cmo.setArguments(arguments)
 editActivate()
 
+# Start Managed Server
+# ------------
+try:
+    start(msname, 'Server')
+except:
+    dumpStack()
+
 # Exit
 # =========
 exit()
