@@ -3,12 +3,16 @@
 
 FROM ghcr.io/oracle/oraclelinux:8
 
-RUN dnf install -y redis && \
+RUN dnf -y module enable redis:5 && \
+    dnf install -y redis && \
     rm -rf /var/cache/dnf
 
-RUN /bin/bash -o pipefail -c "sed 's/protected-mode yes/protected-mode no/g' /etc/redis.conf | \
-    sed 's/^bind/#bind/g' - | sed 's/^logfile .*/logfile \"\"/g' - > /etc/docker.conf"
+RUN sed -i.bak \
+    -e 's/protected-mode yes/protected-mode no/g' \
+    -e 's/^bind/# bind/g' \
+    -e 's/^logfile .*/logfile \"\"/g' \
+    /etc/redis.conf
 
 EXPOSE 6379
 
-CMD ["redis-server", "/etc/docker.conf"]
+CMD ["redis-server", "/etc/redis.conf"]
