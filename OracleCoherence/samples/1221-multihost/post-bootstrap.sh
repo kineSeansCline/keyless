@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# Deploy Project Specific First Container 
+# Deploy Project Specific First Container
 #
 
 . ./setenv.sh
@@ -15,4 +15,6 @@ docker run -d ${POST_BOOTSTRAP_DOCKER_OPTS} \
 
 # Output some message to the user
 echo ""
+eval "POST_BOOTSTRAP_MESSAGE=\"$POST_BOOTSTRAP_MESSAGE\""
+echo $POST_BOOTSTRAP_MESSAGE
 echo ""
