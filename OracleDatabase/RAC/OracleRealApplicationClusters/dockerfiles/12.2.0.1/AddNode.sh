@@ -15,15 +15,13 @@
 ####################### Variables and Constants #################
 declare -r FALSE=1
 declare -r TRUE=0
-declare -r RAC_ENV_FILE="/etc/rac_env_vars"
 declare -r GRID_USER='grid'          ## Default gris user is grid.
 declare -r ORACLE_USER='oracle'      ## default oracle user is oracle.
 declare -r ETCHOSTS="/etc/hosts"     ## /etc/hosts file location.
+declare -r RAC_ENV_FILE="/etc/rac_env_vars"   ## RACENV FILE NAME
+declare -x GIMR_DB_FLAG='true'      ## GIMR DB Check by default is false
 declare -x DOMAIN                    ## Domain name will be computed based on hostname -d, otherwise pass it as env variable.
 declare -x PUBLIC_IP                 ## Computed based on Node name.
-declare -x CRS_NODES                 ## Cluster New Nodes
-declare -x CRS_NODE_VIPS             ## Cluster New Node VIPS
-declare -x CRS_NODE_ROLE             ## Cluster Node Role. Default set to hub
 declare -x PUBLIC_HOSTNAME           ## PUBLIC HOSTNAME set based on hostname
 declare -x EXISTING_CLS_NODE         ## Computed during the program execution.
 declare -x EXISTING_CLS_NODES        ## You must all the exisitng nodes of the cluster in comma separated strings. Otherwise installation will fail.
@@ -481,6 +479,7 @@ if [ -z "${GRID_RESPONSE_FILE}" ]; then
 
 if [ -z ${CRS_CONFIG_NODES} ]; then
    CRS_CONFIG_NODES="$PUBLIC_HOSTNAME:$VIP_HOSTNAME:HUB"
+   print_message "Clustered Nodes are set to $CRS_CONFIG_NODES"
 fi
 
 sed -i -e "s|###INVENTORY###|$INVENTORY|g" $logdir/$ADDNODE_RSP
@@ -532,13 +531,16 @@ else
 error_exit "Cluster  Check failed!"
 fi
 
-cmd='su - $GRID_USER -c "ssh $node \"$ORACLE_HOME/bin/srvctl status mgmtdb\""'
-eval $cmd
+if [ ${GIMR_DB_FLAG} == 'true' ]; then
 
-if [ $? -eq 0 ]; then
-print_message "MGMTDB Check went fine"
-else
-error_exit "MGMTDB Check failed!"
+   cmd='su - $GRID_USER -c "ssh $node \"$ORACLE_HOME/bin/srvctl status mgmtdb\""'
+   eval $cmd
+
+    if [ $? -eq 0 ]; then
+        print_message "MGMTDB Check went fine"
+    else
+         error_exit "MGMTDB Check failed!"
+    fi
 fi
 
 cmd='su - $GRID_USER -c "ssh $node \"$ORACLE_HOME/bin/crsctl check crsd\""'
@@ -606,6 +608,7 @@ if [ $arr_device -ne 0 ]; then
         unset cmd
         print_message "Populate Rac Env Vars on Remote Hosts"
         cmd='su - $GRID_USER -c "ssh $node sudo echo \"export GIMR_DEVICE_LIST=${GIMR_DEVICE_LIST}\" >> /etc/rac_env_vars"'
+        print_message "Command : $cmd execute on $node"
         eval $cmd
         unset cmd
        done
@@ -632,6 +635,7 @@ if [ $arr_device -ne 0 ]; then
         unset cmd
         print_message "Populate Rac Env Vars on Remote Hosts"
         cmd='su - $GRID_USER -c "ssh $node sudo echo \"export ASM_DEVICE_LIST=${ASM_DEVICE_LIST}\" >> /etc/rac_env_vars"'
+        print_message "Command : $cmd execute on $node"
         eval $cmd
         unset cmd
        done
@@ -669,13 +673,15 @@ else
 error_exit "Cluster  Check failed!"
 fi
 
-cmd='su - $GRID_USER -c "$GRID_HOME/bin/srvctl status mgmtdb"'
-eval $cmd
+if [ ${GIMR_DB_FLAG} == 'true' ]; then
+   cmd='su - $GRID_USER -c "$GRID_HOME/bin/srvctl status mgmtdb"'
+    eval $cmd
 
-if [ $? -eq 0 ]; then
-print_message "MGMTDB Check went fine"
-else
-error_exit "MGMTDB Check failed!"
+   if [ $? -eq 0 ]; then
+      print_message "MGMTDB Check went fine"
+   else
+      error_exit "MGMTDB Check failed!"
+    fi
 fi
 
 cmd='su - $GRID_USER -c "$GRID_HOME/bin/crsctl check crsd"'
@@ -777,6 +783,7 @@ fi
 
 addGridNode ()
 {
+
 local node=$EXISTING_CLS_NODE
 local responsefile=$logdir/$ADDNODE_RSP
 local hostname=$PUBLIC_HOSTNAME
@@ -795,7 +802,8 @@ eval $cmd
 print_message "Node Addition performed. removing Responsefile"
 rm -f $responsefile
 cmd='su - $GRID_USER -c "ssh $node \"rm -f $responsefile\""'
-eval $cmd
+#eval $cmd
+
 }
 
 ###########DB Node Addition Functions##############

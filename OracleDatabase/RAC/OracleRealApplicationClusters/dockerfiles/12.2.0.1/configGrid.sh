@@ -17,7 +17,7 @@
 ####################### Variables and Constants #################
 declare -r FALSE=1
 declare -r TRUE=0
-declare -r RAC_ENV_FILE="/etc/rac_env_vars"
+declare -r RAC_ENV_FILE="/etc/rac_env_vars" 
 declare -r GRID_USER='grid'          ## Default gris user is grid.
 declare -r ORACLE_USER='oracle'      ## default oracle user is oracle.
 declare -r ETCHOSTS="/etc/hosts"     ## /etc/hosts file location.
@@ -27,7 +27,7 @@ declare -r INSTALL_TYPE='CRS_CONFIG' ## INSTALL TYPE default set to CRS_CONFIG
 declare -r IPMI_FLAG='false'         ## IPMI Flag by default to set false
 declare -r ASM_STORAGE_OPTION='ASM'  ## ASM_STORAGE_OPTION set to ASM
 declare -r GIMR_ON_NAS='false'       ## GIMR on NAS set to false
-
+declare -x GIMR_DB_FLAG='true'      #  Disabled GIMR DB FLAG 
 declare -x ASM_DISKGROUP_DISKS       ## Computed during program Execution
 declare -x ASM_DISKGROUP_FG_DISKS    ## Computing During program execution.
 declare -x GIMR_DISKGROUP_DISKS      ## Computed During Program Execution
@@ -735,7 +735,8 @@ if [ $arr_device -ne 0 ]; then
         eval $cmd
         unset cmd
         print_message "Populate Rac Env Vars on Remote Hosts"
-        cmd='su - $GRID_USER -c "ssh $node sudo echo \"export GIMR_DEVICE_LIST=${GIMR_DEVICE_LIST}\" >> $RAC_ENV_FILE"' 
+        cmd='su - $GRID_USER -c "ssh $node sudo echo \"export GIMR_DEVICE_LIST=${GIMR_DEVICE_LIST}\" >> /etc/rac_env_vars"' 
+        print_message "Command : $cmd execute on $node"
         eval $cmd
         unset cmd
        done
@@ -761,7 +762,8 @@ if [ $arr_device -ne 0 ]; then
         eval $cmd
         unset cmd
         print_message "Populate Rac Env Vars on Remote Hosts"
-        cmd='su - $GRID_USER -c "ssh $node sudo echo \"export ASM_DEVICE_LIST=${ASM_DEVICE_LIST}\" >> $RAC_ENV_FILE"'
+        cmd='su - $GRID_USER -c "ssh $node sudo echo \"export ASM_DEVICE_LIST=${ASM_DEVICE_LIST}\" >> /etc/rac_env_vars"'
+        print_message "Command : $cmd execute on $node"
         eval $cmd
         unset cmd
        done
@@ -1016,14 +1018,16 @@ else
 error_exit "Cluster  Check failed!"
 fi
 
+if [ ${GIMR_DB_FLAG} == 'true' ]; then
 
-cmd='su - $GRID_USER -c "ssh $node $GRID_HOME/bin/srvctl status mgmtdb"'
-eval $cmd
+   cmd='su - $GRID_USER -c "ssh $node $GRID_HOME/bin/srvctl status mgmtdb"'
+   eval $cmd
 
-if [ $? -eq 0 ]; then
-print_message "MGMTDB Check went fine"
-else
-error_exit "MGMTDB Check failed!"
+   if [ $? -eq 0 ]; then
+      print_message "MGMTDB Check went fine"
+   else
+      error_exit "MGMTDB Check failed!"
+    fi
 fi
 
 cmd='su - $GRID_USER -c "ssh $node $GRID_HOME/bin/crsctl check crsd"'
@@ -1059,6 +1063,7 @@ print_message "Removing $logdir/cluvfy_check.txt as cluster check has passed"
 rm -f $logdir/cluvfy_check.txt
 
 }
+
 
 #############DB Setup Functions########################################
 
