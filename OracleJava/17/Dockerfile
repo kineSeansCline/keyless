@@ -9,7 +9,7 @@
 # REQUIRED FILES TO BUILD THIS IMAGE
 # ----------------------------------
 # This dockerfile will download a copy of JDK 17 from 
-#   https://download.oracle.com/java/17/jdk-linux-x64_bin.tar.gz
+#   https://download.oracle.com/java/17/latest/jdk-17_linux-x64_bin.tar.gz
 #
 # HOW TO BUILD THIS IMAGE
 # -----------------------
