@@ -81,5 +81,6 @@ RUN	ln -sfT "$JAVA_HOME" /usr/java/default; \
 # See https://docs.oracle.com/javase/8/docs/technotes/guides/vm/class-data-sharing.html
 	java -Xshare:dump; \
 	java -version; \
-	javac -version
+	javac -version; \
+	grep VERSION= /etc/os-release
 	
