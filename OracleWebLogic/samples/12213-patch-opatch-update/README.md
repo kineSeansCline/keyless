@@ -17,7 +17,7 @@ To build, run:
 ## Verify that the Patch has been applied correctly
 Run a container from the image
 
-        $ docker run --name verify_patch oracle/weblogic:12213-opatch-update /bin/bash
+        $ docker run --name verify_patch -it oracle/weblogic:12213-opatch-update /bin/bash
 
 cd OPatch and run:
 
