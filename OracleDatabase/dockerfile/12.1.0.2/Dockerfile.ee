@@ -38,12 +38,20 @@ ENV ORACLE_BASE=/opt/oracle \
     ORACLE_PDB=ORCLPDB1 \
     INSTALL_FILE_1="linuxamd64_12102_database_1of2.zip" \
     INSTALL_FILE_2="linuxamd64_12102_database_2of2.zip" \
-    INSTALL_FILE="db_inst_ee.rsp" \
-    CONFIG_FILE="dbca_ee.rsp" \
+    INSTALL_RSP="db_inst.rsp" \
+    CONFIG_RSP="dbca.rsp" \
     RUN_FILE="runOracle.sh"
 # Use second ENV so that variable get substituted
 ENV INSTALL_DIR=$ORACLE_BASE/install \
     PATH=$ORACLE_HOME/bin:$PATH
+
+# Copy binaries
+# -------------
+COPY $INSTALL_FILE_1 $INSTALL_DIR/
+COPY $INSTALL_FILE_2 $INSTALL_DIR/
+COPY $INSTALL_RSP    $INSTALL_DIR/
+COPY $CONFIG_RSP     $INSTALL_DIR/
+COPY $RUN_FILE       $ORACLE_BASE/
 
 # Setup filesystem and oracle user
 # Adjust file permissions, go to /opt/oracle as user 'oracle' to proceed with Oracle installation
@@ -53,34 +61,37 @@ RUN mkdir -p $ORACLE_BASE && \
     groupadd -g 501 oinstall && \
     useradd -d /home/oracle -g dba -G oinstall,dba -m -s /bin/bash oracle && \
     echo oracle:oracle | chpasswd && \
-    chown -R oracle:dba $ORACLE_BASE && \
     yum -y update && \
     yum -y install oracle-rdbms-server-12cR1-preinstall unzip && \
-    rm -rf /var/cache/yum/*
+    rm -rf /var/cache/yum/* && \
+    chown -R oracle:dba $ORACLE_BASE
 
-# Copy binaries
-# -------------
-COPY $INSTALL_FILE_1 $INSTALL_DIR/
-COPY $INSTALL_FILE_2 $INSTALL_DIR/
-COPY $INSTALL_FILE   $INSTALL_DIR/
-COPY $CONFIG_FILE    $INSTALL_DIR/
-COPY $RUN_FILE       $ORACLE_BASE/
-RUN chown -R oracle:dba $ORACLE_BASE
-
-USER oracle
 WORKDIR $INSTALL_DIR
 
-RUN unzip $INSTALL_FILE_1 && \
-    unzip $INSTALL_FILE_2 && \
-    rm $INSTALL_FILE_1 && \
-    rm $INSTALL_FILE_2
-RUN $INSTALL_DIR/database/runInstaller -silent -force -waitforcompletion -responsefile $INSTALL_DIR/$INSTALL_FILE -ignoresysprereqs -ignoreprereq
-USER root
-RUN $ORACLE_BASE/oraInventory/orainstRoot.sh
-RUN $ORACLE_HOME/root.sh
+# Replace place holders
+# ---------------------
+RUN sed -i -e "s|###ORACLE_EDITION###|EE|g" $INSTALL_DIR/$INSTALL_RSP &&        \
+    sed -i -e "s|###ORACLE_BASE###|$ORACLE_BASE|g" $INSTALL_DIR/$INSTALL_RSP && \
+    sed -i -e "s|###ORACLE_HOME###|$ORACLE_HOME|g" $INSTALL_DIR/$INSTALL_RSP && \
+    sed -i -e "s|###ORACLE_SID###|$ORACLE_SID|g" $INSTALL_DIR/$CONFIG_RSP &&    \
+    sed -i -e "s|###ORACLE_PDB###|$ORACLE_PDB|g" $INSTALL_DIR/$CONFIG_RSP
 
-WORKDIR /home/oracle
+# Start installation
+# -------------------
 USER oracle
+
+RUN unzip $INSTALL_FILE_1 && \
+    rm $INSTALL_FILE_1 &&    \
+    unzip $INSTALL_FILE_2 && \
+    rm $INSTALL_FILE_2 &&    \
+    $INSTALL_DIR/database/runInstaller -silent -force -waitforcompletion -responsefile $INSTALL_DIR/$INSTALL_RSP -ignoresysprereqs -ignoreprereq
+
+USER root
+RUN $ORACLE_BASE/oraInventory/orainstRoot.sh && \
+    $ORACLE_HOME/root.sh
+
+USER oracle
+WORKDIR /home/oracle
 
 # Set environment variables for oracle user
 RUN echo "export ORACLE_UNQNAME=$ORACLE_SID \
@@ -120,7 +131,7 @@ RUN echo "DEFAULT_SERVICE_LISTENER = ($ORACLE_SID)" >> $ORACLE_HOME/network/admi
 
 RUN bash -lc "lsnrctl start"
 
-RUN dbca -silent -responseFile $INSTALL_DIR/$CONFIG_FILE || \
+RUN dbca -silent -responseFile $INSTALL_DIR/$CONFIG_RSP || \
 cat /opt/oracle/cfgtoollogs/dbca/ORCLCDB.log
 
 RUN echo "$ORACLE_SID=localhost:1521/$ORACLE_SID" >> $ORACLE_HOME/network/admin/tnsnames.ora
