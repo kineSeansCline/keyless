@@ -1,4 +1,4 @@
-# diegomscoe/ensembl
+# scroll
 
 This repository contains [Dockerfiles](https://docs.docker.com/engine/reference/builder/)
 and samples to build [Docker](https://www.docker.com/what-docker) images for
@@ -44,7 +44,7 @@ software before installation. If you want commercial software downloaded for you
 
 ### Community Contributions
 
-- [Oracle Forms and Reports](https://github.com/oracle/docker-images/issues/212)
+- [Oracle Forms and Reports](https://github.com/oracle/scroll/issues/212)
 - [Oracle Unified Directory](Contrib/OracleUnifiedDirectory/)
 
 ### Archived Projects
@@ -67,7 +67,7 @@ For support and certification information, please consult the documentation
 for each product.
 
 For support, bug reporting and feedback about the provided Dockerfiles, please
-open an [issue on GitHub](https://github.com/oracle/docker-images/issues).
+open an [issue on GitHub](https://github.com/oracle/scroll/issues).
 
 If you need general support with running containers on Oracle Linux, you can submit
 a question under the [Containers and Orchestration](https://community.oracle.com/tech/apps-infra/categories/containers-and-orchestration)
