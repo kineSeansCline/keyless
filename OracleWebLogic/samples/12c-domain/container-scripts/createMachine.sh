@@ -1,10 +1,14 @@
 #!/bin/bash
+CONFIG_JVM_ARGS="${CONFIG_JVM_ARGS} -Dweblogic.security.SSL.ignoreHostnameVerification=true"
+WLST="wlst.sh -skipWLSModuleScanning"
 
 # Start Node Manager
+. /u01/oracle/weblogic/oracle_common/common/bin/setNMProps.sh
 nohup startNodeManager.sh > log.nm &
+sleep 5
 
-# Wait and add it to the AdminServer
-sleep 5 && . addMachine.sh
+# Add a Machine to the AdminServer
+$WLST /u01/oracle/add-machine.py
 
-# print log 
+# print log
 tail -f log.nm
